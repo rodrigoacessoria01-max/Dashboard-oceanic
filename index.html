@@ -430,16 +430,65 @@
   .modal-box code{background:var(--card-soft);padding:1px 6px;border-radius:5px;font-size:11px;}
   .modal-close{margin-top:16px;}
 
+  /* ───────────────── CANAIS (Outbound / Inbound) ───────────────── */
+  .channel-switch{
+    display:inline-flex;gap:2px;padding:4px;border-radius:12px;
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-card);
+  }
+  .channel-btn{
+    border:none;background:transparent;padding:7px 14px;border-radius:9px;cursor:pointer;
+    font-size:13px;font-weight:700;color:var(--ink-soft);transition:background .15s,color .15s;
+  }
+  .channel-btn:hover{color:var(--brand-deep);}
+  .channel-btn.active{background:var(--brand);color:#fff;}
+  .view[hidden],[hidden]{display:none !important;}
+
+  /* ───────────────── INBOUND ───────────────── */
+  .inb-status{font-size:11.5px;font-weight:600;color:var(--ink-faint);margin:-8px 0 14px;}
+  .inb-status.err{color:var(--bad);}
+  /* KPIs do Inbound: mesmos cards com anel do Outbound, só com nº de colunas variável */
+  .kpi-strip.inb{grid-template-columns:repeat(var(--n,7),minmax(0,1fr));}
+  .kpi-val.sm{font-size:19px;}
+  .kpi-val.money{text-align:center;line-height:1.05;}
+  .kpi-val.money small{display:block;font-size:10px;font-weight:700;letter-spacing:0.04em;opacity:0.7;margin-bottom:1px;}
+
+  .row-inb{grid-template-columns:minmax(0,1.6fr) minmax(0,.92fr);align-items:stretch;}
+  .row-inb > .card,.row-bottom > .card{min-width:0;}
+  .main{min-width:0;}
+
+  /* Funil do anúncio: mesmo gráfico de cápsulas do Outbound + linha de custo */
+  .funnel-chart.inb-funnel-chart{height:256px;}
+  .funnel-fill.goal{background:linear-gradient(180deg,#5CC7A2,var(--good));}
+  .funnel-rate.worst{color:var(--bad);background:var(--bad-bg);padding:1px 7px;border-radius:999px;}
+  .funnel-cost{font-size:9.5px;color:var(--ink-faint);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  @media (max-width:520px){ .funnel-cost{display:none;} .funnel-chart.inb-funnel-chart{height:236px;} }
+  .inb-insight{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--brand-wash2);border:1px solid var(--line-soft);font-size:11.5px;color:var(--ink-soft);line-height:1.55;}
+  .inb-insight b{color:var(--ink);}
+
+  /* Ranking (card escuro) e lista de campanhas */
+  .obj-n.money{min-width:68px;}
+  #inb-rank .obj-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #inb-rank .obj-bar-bg{width:40px;flex-basis:40px;}
+  .inb-camp .log-stats{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .inb-camp .log-date b{font-size:13px;}
+
+  .inb-setup{max-width:720px;}
+  .inb-setup h2{font-size:17px;font-weight:800;margin-bottom:6px;}
+  .inb-setup p{font-size:12.5px;color:var(--ink-soft);line-height:1.6;}
+  .inb-setup ol{padding-left:18px;margin:12px 0 4px;display:flex;flex-direction:column;gap:8px;}
+  .inb-setup li{font-size:12.5px;color:var(--ink-soft);line-height:1.6;}
+  .inb-setup code{background:var(--card-soft);padding:1px 6px;border-radius:5px;font-size:11px;}
+
   /* ───────────────── RESPONSIVE ───────────────── */
   @media (max-width:1180px){
-    .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr));}
+    .kpi-strip,.kpi-strip.inb{grid-template-columns:repeat(4,minmax(0,1fr));}
     .row-funnel{grid-template-columns:minmax(0,1.35fr) minmax(0,.95fr);}
     .row-funnel > .followup-card{grid-column:1 / -1;}
     .row-radar{grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr);}
     .row-radar > .objections-card{grid-column:1 / -1;}
   }
   @media (max-width:1020px){
-    .row-funnel,.row-radar,.row-bottom{grid-template-columns:1fr;}
+    .row-funnel,.row-radar,.row-bottom,.row-inb{grid-template-columns:1fr;}
     .row-funnel > .followup-card,.row-radar > .objections-card{grid-column:auto;}
   }
   @media (max-width:860px){
@@ -454,6 +503,7 @@
     .side-link{padding:9px;}
     .main{padding:18px 16px 48px;}
     .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .kpi-strip.inb{grid-template-columns:repeat(2,minmax(0,1fr));}
     .followup-card .followup-insight{margin-top:10px;}
   }
   @media (max-width:520px){
@@ -493,6 +543,20 @@
     </div>
 
     <div>
+      <div class="side-section-label">Canais</div>
+      <nav class="side-nav">
+        <a class="side-link active" data-channel="outbound" href="#outbound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+          <span>Outbound</span>
+        </a>
+        <a class="side-link" data-channel="inbound" href="#inbound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
+          <span>Inbound</span>
+        </a>
+      </nav>
+    </div>
+
+    <div id="side-outbound">
       <div class="side-section-label">Painel</div>
       <nav class="side-nav" id="side-nav">
         <a class="side-link active" data-target="#top" href="#top">
@@ -538,10 +602,14 @@
 
     <div class="topbar">
       <div>
-        <h1>Dashboard</h1>
-        <p>Acompanhe sua prospecção com clareza, por qualquer período que você escolher.</p>
+        <h1 id="page-title">Dashboard</h1>
+        <p id="page-sub">Acompanhe sua prospecção com clareza, por qualquer período que você escolher.</p>
       </div>
       <div class="topbar-actions">
+        <div class="channel-switch" role="tablist" aria-label="Canal">
+          <button class="channel-btn active" role="tab" data-channel="outbound" aria-selected="true">Outbound</button>
+          <button class="channel-btn" role="tab" data-channel="inbound" aria-selected="false">Inbound</button>
+        </div>
         <div class="range-wrap" id="range-wrap">
           <button class="range-btn" id="range-btn" onclick="toggleRangePanel()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
@@ -581,6 +649,9 @@
         </button>
       </div>
     </div>
+
+    <!-- ═════════════ OUTBOUND ═════════════ -->
+    <div class="view" id="view-outbound">
 
     <!-- KPI STRIP -->
     <div class="kpi-strip" id="kpi-strip"></div>
@@ -705,6 +776,120 @@
       </div>
     </div>
 
+    </div><!-- /view-outbound -->
+
+    <!-- ═════════════ INBOUND (Meta Ads) ═════════════ -->
+    <div class="view" id="view-inbound" hidden>
+
+      <div class="card inb-setup" id="inb-setup" hidden>
+        <h2>Conecte o Gerenciador de Anúncios</h2>
+        <p>Os dados do Meta Ads chegam por uma aba da sua planilha, a <code>META_ADS</code>. Um Apps Script preenche essa aba sozinho a cada hora, e o token da Meta fica guardado no script, longe do site.</p>
+        <ol>
+          <li>Na planilha, abra <b>Extensões → Apps Script</b> e cole o código do arquivo <code>apps-script/MetaAds.gs</code> deste repositório.</li>
+          <li>Em <b>Configurações do projeto → Propriedades do script</b>, crie <code>META_TOKEN</code> com o token do usuário do sistema (permissão <code>ads_read</code>).</li>
+          <li>Troque <code>AD_ACCOUNT_ID</code> no topo do script e execute, nesta ordem: <code>testarConexao</code>, <code>atualizarMetaAds</code> e <code>criarGatilho</code>.</li>
+          <li>Publique a aba <code>META_ADS</code> como CSV e cole o link em <code>META_ADS_CSV_URL</code> no <code>index.html</code>.</li>
+        </ol>
+        <p>O passo a passo completo, incluindo como gerar o token, está no começo do arquivo <code>MetaAds.gs</code>.</p>
+      </div>
+
+      <div id="inb-content">
+        <div class="inb-status" id="inb-status"></div>
+        <div class="kpi-strip inb" id="inb-kpis"></div>
+
+        <!-- PRIMEIRA LINHA: FUNIL + DIAGNÓSTICO -->
+        <div class="row row-inb">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:var(--brand)"></span>Funil do anúncio</div>
+                <div class="card-sub" id="inb-funnel-sub">Do clique ao MQL, no período selecionado</div>
+              </div>
+              <span class="card-badge" id="inb-impr-badge">—</span>
+            </div>
+            <div class="funnel-chart inb-funnel-chart" id="inb-funnel"></div>
+            <div class="inb-insight" id="inb-insight"></div>
+          </div>
+
+          <div class="card diag-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:var(--warn)"></span>Diagnóstico</div>
+                <div class="card-sub">Passagem entre etapas vs período anterior</div>
+              </div>
+            </div>
+            <div class="diag-list" id="inb-diag"></div>
+          </div>
+        </div>
+
+        <!-- SEGUNDA LINHA: EVOLUÇÃO + QUALIFICAÇÃO + RANKING -->
+        <div class="row row-radar">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:#8B5CF6"></span>Evolução diária</div>
+                <div class="card-sub" id="inb-daily-sub">No período selecionado</div>
+              </div>
+            </div>
+            <div style="position:relative;height:230px">
+              <canvas id="inbDailyC" role="img" aria-label="Investimento diário em barras e resultados diários em linha"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:var(--good)"></span>Qualificação</div>
+                <div class="card-sub" id="inb-gauge-sub">Leads que viraram MQL</div>
+              </div>
+            </div>
+            <div class="gauge-wrap">
+              <div class="gauge-ring">
+                <svg viewBox="0 0 200 200">
+                  <circle cx="100" cy="100" r="85" stroke="#E7EEF5" stroke-width="20" fill="none"/>
+                  <circle id="inb-gauge-fg" cx="100" cy="100" r="85" stroke="var(--good)" stroke-width="20" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="gauge-center">
+                  <div class="gauge-pct" id="inb-gauge-pct">—</div>
+                  <div class="gauge-tag" id="inb-gauge-tag">dos leads viraram MQL</div>
+                </div>
+              </div>
+              <div class="gauge-legend">
+                <div class="gauge-legend-row"><span class="lg"><i class="sw" style="background:var(--good)"></i><span id="inb-gauge-a-lbl">MQL</span></span><b id="inb-gauge-a">0</b></div>
+                <div class="gauge-legend-row"><span class="lg"><i class="sw" style="background:#E7EEF5"></i><span id="inb-gauge-b-lbl">Não qualificados</span></span><b id="inb-gauge-b">0</b></div>
+              </div>
+              <div class="gauge-note" id="inb-gauge-note">Aguardando dados…</div>
+            </div>
+          </div>
+
+          <div class="card card-dark objections-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:#9FE1CB"></span>Campanhas mais eficientes</div>
+                <div class="card-sub" id="inb-rank-sub">Menor custo por MQL no período</div>
+              </div>
+            </div>
+            <div class="obj-list" id="inb-rank"></div>
+          </div>
+        </div>
+
+        <!-- CAMPANHAS -->
+        <div class="row row-bottom">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:var(--brand)"></span>Campanhas</div>
+                <div class="card-sub">Ordenadas por investimento no período</div>
+              </div>
+              <span class="card-badge" id="inb-camp-badge">0 campanhas</span>
+            </div>
+            <div class="log-list" id="inb-camps"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /view-inbound -->
+
   </main>
 </div>
 
@@ -719,6 +904,7 @@
       <li><code>OBJECOES</code> — objeções registradas</li>
       <li><code>PARAMETROS_DIAGNOSTICO</code> — taxas mínima/ideal de cada etapa</li>
     </ol>
+    <p>Para a aba <b>Inbound</b>, publique também a aba <code>META_ADS</code> (preenchida pelo Apps Script <code>apps-script/MetaAds.gs</code>) e cole o link em <code>META_ADS_CSV_URL</code>.</p>
     <p>As 3 URLs principais já estão configuradas neste arquivo (<code>DASHBOARD_DIARIO</code>, <code>DASHBOARD_METRICAS</code> e <code>OBJECOES</code>). A aba <code>PARAMETROS_DIAGNOSTICO</code> é opcional e o dashboard já traz as faixas padrão. Não publique as abas <code>LANCAMENTOS</code> nem <code>METAS_SEMANAIS</code> — elas ficam só na sua planilha.</p>
     <button class="btn btn-ghost modal-close" onclick="closeHelp()">Fechar</button>
   </div>
@@ -735,6 +921,9 @@ const METRICAS_CSV_URL   = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxx
 const OBJECTIONS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxxg1UKzzo-ov1pzv8m3dxSOXF9GIqyIV2wwtCOnu8DmfhJ-KkW_yt6gYGCMfxfX26K835Otg8iIgp/pub?gid=200186651&single=true&output=csv";
 // Opcional: se ficar vazio, usa DEFAULT_PARAMS abaixo.
 const PARAMETROS_CSV_URL = "";
+// Inbound: link CSV da aba META_ADS (preenchida pelo apps-script/MetaAds.gs).
+const META_ADS_CSV_URL   = "";
+const META_CURRENCY      = "BRL";
 
 // Faixas padrão (usadas até você configurar a aba PARAMETROS_DIAGNOSTICO)
 const DEFAULT_PARAMS = {
@@ -766,6 +955,11 @@ let activePreset = null;
 let prevTotals = zeroTotals();
 let radarChart = null;
 let refreshTimer = null;
+
+let META = [];          // [{date, campId, camp, spend, impr, link, clicks, leads, msgs}]
+let metaError = null;   // erro da última leitura da aba META_ADS
+let inbChart = null;
+let CHANNEL = 'outbound';
 
 // ── UTILITÁRIOS DE DATA ─────────────────────────────────────────────────────
 function stripTime(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -1073,6 +1267,7 @@ function render(){
   renderFollowups(t, rFU, rFUD);
   renderLogs();
   renderObjections();
+  renderInbound();
 
   document.querySelectorAll('[data-counter]').forEach(el => {
     const key = el.dataset.counter;
@@ -1459,6 +1654,457 @@ function renderObjections(){
 }
 
 // ============================================================================
+// INBOUND — Meta Ads (aba META_ADS)
+// ============================================================================
+const moneyFmt = new Intl.NumberFormat('pt-BR', { style:'currency', currency:META_CURRENCY });
+function fmtMoney(v){ return moneyFmt.format(Number(v)||0); }
+function fmtInt(v){ return Math.round(Number(v)||0).toLocaleString('pt-BR'); }
+function fmtPct2(v){ return ((Number(v)||0)*100).toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }) + '%'; }
+
+function ingestMeta(rows){
+  const list = [];
+  rows.forEach(row => {
+    const d = parseFlexibleDate(field(row,'data_iso','data'));
+    if (!d) return;
+    list.push({
+      date: d,
+      campId: String(field(row,'campanha_id')||''),
+      camp: String(field(row,'campanha')||'Sem nome'),
+      spend: numeric(field(row,'investimento')),
+      impr: numeric(field(row,'impressoes')),
+      link: numeric(field(row,'cliques_link')),
+      clicks: numeric(field(row,'cliques')),
+      lpv: numeric(field(row,'visitas_pagina')),
+      vsl: numeric(field(row,'vsl_iniciada')),
+      vsl50: numeric(field(row,'vsl_50')),
+      quiz: numeric(field(row,'inicio_quiz')),
+      leads: numeric(field(row,'leads')),
+      msgs: numeric(field(row,'conversas')),
+      mql: numeric(field(row,'mql'))
+    });
+  });
+  list.sort((a,b) => a.date - b.date);
+  META = list;
+}
+
+function metaDerive(t){
+  t.res = t.leads + t.msgs;
+  t.ctr = t.impr > 0 ? t.link/t.impr : 0;
+  t.cpc = t.link > 0 ? t.spend/t.link : 0;
+  t.cpm = t.impr > 0 ? t.spend/t.impr*1000 : 0;
+  t.cpr = t.res > 0 ? t.spend/t.res : 0;
+  t.conv = t.link > 0 ? t.res/t.link : 0;
+  t.cpmql = t.mql > 0 ? t.spend/t.mql : 0;
+  t.mqlRate = t.res > 0 ? t.mql/t.res : 0;
+  return t;
+}
+const META_KEYS = ['spend','impr','link','clicks','lpv','vsl','vsl50','quiz','leads','msgs','mql'];
+function metaZero(){ const t = {}; META_KEYS.forEach(k => t[k] = 0); return t; }
+function metaAdd(t, r){ META_KEYS.forEach(k => t[k] += r[k] || 0); return t; }
+function metaHas(key){ return META.some(r => (key === 'res' ? r.leads + r.msgs : r[key]) > 0); }
+
+function metaTotals(start, end){
+  const t = metaZero();
+  META.forEach(r => { if (r.date >= start && r.date <= end) metaAdd(t, r); });
+  return metaDerive(t);
+}
+
+function metaByDay(start, end){
+  const map = new Map();
+  META.forEach(r => {
+    if (r.date < start || r.date > end) return;
+    const k = dateKey(r.date);
+    map.set(k, metaAdd(map.get(k) || metaZero(), r));
+  });
+  const out = [];
+  for (let d = stripTime(start); d <= end; d = addDays(d,1)) {
+    out.push({ date:d, ...metaDerive(map.get(dateKey(d)) || metaZero()) });
+  }
+  return out;
+}
+
+function metaByCampaign(start, end){
+  const map = new Map();
+  META.forEach(r => {
+    if (r.date < start || r.date > end) return;
+    const k = r.campId || r.camp;
+    const cur = map.get(k) || { name:r.camp, ...metaZero() };
+    cur.name = r.camp; // META está em ordem de data: fica o nome mais recente
+    map.set(k, metaAdd(cur, r));
+  });
+  return [...map.values()].map(metaDerive)
+    .filter(c => c.spend > 0 || c.impr > 0)
+    .sort((a,b) => b.spend - a.spend);
+}
+
+// Nome do "resultado" conforme o que a conta gera: só conversas, só leads ou os dois
+function inbResName(){
+  const m = META.some(r => r.msgs > 0), l = META.some(r => r.leads > 0);
+  return m && l ? 'Resultados' : m ? 'Conversas' : 'Leads';
+}
+
+// dir: 1 = subir é bom, -1 = cair é bom (custos), 0 = neutro
+function inbTrend(cur, prev, dir){
+  if (prev <= 0 && cur <= 0) return { cls:'flat', arrow:'—', text:'sem histórico' };
+  if (prev <= 0) return { cls:'flat', arrow:'↑', text:'novo no período' };
+  const diff = Math.round(((cur-prev)/prev)*100);
+  if (diff === 0) return { cls:'flat', arrow:'→', text:'igual ao período anterior' };
+  const up = diff > 0;
+  const cls = dir === 0 ? 'flat' : ((up ? 1 : -1) * dir > 0 ? 'up' : 'down');
+  return { cls, arrow: up ? '↑' : '↓', text:`${Math.abs(diff)}% vs período anterior` };
+}
+
+function fmtPct1(v){ return ((Number(v)||0)*100).toLocaleString('pt-BR', { minimumFractionDigits:1, maximumFractionDigits:1 }) + '%'; }
+const compactFmt = new Intl.NumberFormat('pt-BR', { notation:'compact', maximumFractionDigits:1 });
+function fmtCompact(v){ v = Number(v)||0; return Math.abs(v) >= 10000 ? compactFmt.format(v) : fmtInt(v); }
+// dinheiro curto para caber no anel do card: R$ 155,11 • R$ 1.551 • R$ 12,3 mil
+function fmtMoneyShort(v){
+  v = Number(v)||0;
+  if (v >= 10000) return 'R$ ' + compactFmt.format(v);
+  if (v >= 1000) return 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+  return fmtMoney(v);
+}
+
+// Etapas do funil. Uma etapa só aparece se a planilha já tem algum dado dela
+// (por exemplo, depois de você criar a conversão personalizada correspondente).
+function inbFunnelSteps(t){
+  const resName = inbResName();
+  const vslFunnel = metaHas('vsl') || metaHas('vsl50') || metaHas('quiz');
+  const all = [
+    { key:'impr',  lbl:'Impressões',         short:'Impressões',    kpi:'Impressões', always:true },
+    { key:'link',  lbl:'Cliques no link',    short:'Cliques',       kpi:'Cliques no link', always:true },
+    { key:'lpv',   lbl:'Chegaram na página', short:'Página',        kpi:'Visitas na página' },
+    { key:'vsl',   lbl:'Começaram a VSL',    short:'VSL iniciada',  kpi:'VSL iniciada' },
+    { key:'vsl50', lbl:'Viram 50% da VSL',   short:'VSL 50%',       kpi:'VSL 50%' },
+    { key:'quiz',  lbl:'Começaram o quiz',   short:'Quiz iniciado', kpi:'Quiz iniciado' },
+    { key:'res',   lbl: vslFunnel && resName === 'Leads' ? 'Concluíram o quiz (lead)' : resName,
+                   short: resName === 'Leads' ? 'Leads' : resName, kpi: resName },
+    { key:'mql',   lbl:'MQL', short:'MQL', kpi:'MQL', goal:true }
+  ];
+  return all.filter(s => s.always || metaHas(s.key)).map(s => ({ ...s, val: Number(t[s.key]) || 0 }));
+}
+
+// Etapas + passagem (quanto da etapa anterior chegou nesta) + a etapa com maior perda.
+// A maior perda ignora anúncio → clique (sempre baixo, já tem o CTR) e lead → MQL
+// (é o filtro de qualificação: é esperado que só uma parte passe).
+function inbStepsWithRates(t){
+  const steps = inbFunnelSteps(t);
+  steps.forEach((s, i) => { s.rate = i > 0 && steps[i-1].val > 0 ? s.val / steps[i-1].val : null; });
+  let worst = null;
+  steps.forEach((s, i) => { if (i >= 2 && !s.goal && s.rate !== null && (!worst || s.rate < worst.rate)) worst = s; });
+  if (worst) worst.worst = true;
+  return steps;
+}
+
+function renderInbound(){
+  const setup = document.getElementById('inb-setup');
+  const content = document.getElementById('inb-content');
+  if (!setup || !content || !selStart || !selEnd) return;
+  if (!configured(META_ADS_CSV_URL)) { setup.hidden = false; content.hidden = true; return; }
+  setup.hidden = true; content.hidden = false;
+
+  const status = document.getElementById('inb-status');
+  if (metaError) {
+    status.className = 'inb-status err';
+    status.textContent = `Não consegui ler a aba META_ADS (${metaError}). Confira se ela está publicada como CSV.`;
+  } else if (!META.length) {
+    status.className = 'inb-status';
+    status.textContent = 'A aba META_ADS ainda está vazia. Rode atualizarMetaAds no Apps Script.';
+  } else {
+    status.className = 'inb-status';
+    status.textContent = `Dados do Meta Ads até ${fmtDayMonth(META[META.length-1].date)}. O script atualiza a planilha a cada hora.`;
+  }
+
+  const t = metaTotals(selStart, selEnd);
+  const pr = previousEquivalentRange(selStart, selEnd);
+  const p = metaTotals(pr.start, pr.end);
+  const steps = inbStepsWithRates(t);
+  const prevSteps = inbStepsWithRates(p);
+  const hasMql = metaHas('mql');
+
+  renderInbKPIs(t, p, steps, hasMql);
+  renderInbFunnel(t, steps);
+  renderInbDiag(steps, prevSteps);
+  renderInbDaily(hasMql);
+  renderInbGauge(t, p, hasMql);
+  renderInbRanking(hasMql);
+  renderInbCampaigns(hasMql);
+}
+
+// ── KPIs: mesmo card com anel do Outbound ───────────────────────────────────
+// O anel mostra a passagem da etapa anterior; a cor mostra se melhorou ou piorou vs período anterior.
+function renderInbKPIs(t, p, steps, hasMql){
+  const days = daysBetweenInclusive(selStart, selEnd);
+  const byKey = Object.fromEntries(steps.map(s => [s.key, s]));
+  const stageKeys = ['link','lpv','vsl','res','mql'].filter(k => byKey[k]);
+
+  const cards = [{ lbl:'Investimento', hero:true, money:true, val:fmtMoneyShort(t.spend), progress:1,
+    tr:inbTrend(t.spend, p.spend, 0), sub:`${fmtMoney(t.spend/days)} por dia` }];
+  if (stageKeys.length < 5) cards.push({ lbl:'Impressões', val:fmtCompact(t.impr), progress:1,
+    tr:inbTrend(t.impr, p.impr, 1), sub:`CPM ${fmtMoney(t.cpm)}` });
+  stageKeys.forEach(k => {
+    const s = byKey[k];
+    cards.push({ lbl:s.kpi, val:fmtCompact(s.val),
+      progress: k === 'link' ? 1 : (s.rate || 0),
+      tr:inbTrend(s.val, Number(p[k])||0, 1),
+      sub: k === 'link' ? `CTR ${fmtPct2(t.ctr)}` : s.rate === null ? 'sem base no período' : `${fmtPct1(s.rate)} da etapa anterior` });
+  });
+  const resName = inbResName();
+  const cost = hasMql ? t.cpmql : t.cpr, prevCost = hasMql ? p.cpmql : p.cpr;
+  cards.push({ lbl: hasMql ? 'Custo por MQL' : `Custo por ${resName === 'Conversas' ? 'conversa' : resName === 'Leads' ? 'lead' : 'resultado'}`,
+    money: cost > 0, val: cost > 0 ? fmtMoneyShort(cost) : '—', progress:1, tr:inbTrend(cost, prevCost, -1),
+    sub: cost > 0 ? (hasMql ? 'investimento ÷ MQL' : `investimento ÷ ${resName.toLowerCase()}`) : 'sem resultados no período' });
+
+  const el = document.getElementById('inb-kpis');
+  el.style.setProperty('--n', cards.length);
+  el.innerHTML = cards.map(c => {
+    const status = c.tr.cls === 'up' ? 'ok' : c.tr.cls === 'down' ? 'bad' : 'neutral';
+    // dinheiro: "R$" pequeno em cima do número, para caber dentro do anel
+    const num = c.money ? String(c.val).replace(/^R\$\s?/, '') : String(c.val);
+    const small = num.length > 4;
+    const valHtml = c.money ? `<small>R$</small>${num}` : num;
+    return `
+    <div class="kpi${c.hero?' hero':''}">
+      <div class="kpi-label">${c.lbl}</div>
+      <div class="kpi-sub">${c.sub}</div>
+      ${buildDial(`<div class="kpi-val${small?' sm':''}${c.money?' money':''}">${valHtml}</div>`, clamp01(c.progress), status)}
+      <div class="kpi-footer"><span class="kpi-trend ${c.tr.cls}">${c.tr.arrow} ${c.tr.text}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Funil do anúncio: mesmo gráfico de cápsulas do Outbound ─────────────────
+function renderInbFunnel(t, steps){
+  const caps = steps.filter(s => s.key !== 'impr');
+  const base = t.link || 0;
+  document.getElementById('inb-impr-badge').textContent = `${fmtCompact(t.impr)} impressões • CTR ${fmtPct2(t.ctr)}`;
+
+  document.getElementById('inb-funnel').innerHTML = caps.map((s, i) => {
+    const isEmpty = s.val <= 0;
+    const ratio = base > 0 ? s.val / base : 0;
+    const isComplete = i === 0 || ratio >= 0.999;
+    const fillH = isEmpty ? 0 : Math.max(8, Math.round(Math.min(1, ratio) * 150));
+    const trackCls = isEmpty ? '' : (isComplete ? '' : ' partial');
+    const fillCls = i === 0 ? 'top' : s.goal ? 'goal' : 'filled';
+    const cost = s.val > 0 ? fmtMoney(t.spend / s.val) : '—';
+    const rate = i === 0 ? `CTR ${fmtPct1(t.ctr)}` : s.rate === null ? '—' : fmtPct1(s.rate);
+    const tooltip = `${s.lbl}: ${fmtInt(s.val)}${i > 0 && s.rate !== null ? ` • ${fmtPct1(s.rate)} da etapa anterior` : ''} • ${cost} cada`;
+    return `
+    <div class="funnel-col" title="${escapeHTML(tooltip)}">
+      <div class="funnel-capsule-wrap">
+        <div class="funnel-track${trackCls}">
+          ${isEmpty
+            ? `<div class="funnel-track-empty" aria-hidden="true"></div>`
+            : `<div class="funnel-fill ${fillCls}" style="height:${fillH}px"><div class="funnel-badge">${fmtCompact(s.val)}</div></div>`}
+        </div>
+      </div>
+      <div class="funnel-value">${fmtInt(s.val)}</div>
+      <div class="funnel-label">${escapeHTML(s.short)}</div>
+      <div class="funnel-rate${s.worst ? ' worst' : ''}">${rate}</div>
+      <div class="funnel-cost">${cost}</div>
+    </div>`;
+  }).join('');
+
+  const last = caps[caps.length - 1];
+  document.getElementById('inb-funnel-sub').textContent = `Do clique até ${last.key === 'mql' ? 'o MQL' : last.short.toLowerCase()} • embaixo: passagem e custo de cada etapa`;
+
+  const el = document.getElementById('inb-insight');
+  if (t.impr <= 0) { el.textContent = 'Nenhum anúncio veiculado no período selecionado.'; return; }
+  if (base <= 0) { el.textContent = 'Os anúncios tiveram impressões, mas nenhum clique no link no período.'; return; }
+  const per100 = n => (n / base * 100).toLocaleString('pt-BR', { maximumFractionDigits:1 });
+  const lead = steps.find(s => s.key === 'res');
+  const mql = steps.find(s => s.key === 'mql');
+  const worst = steps.find(s => s.worst);
+  let html = 'De cada <b>100 cliques</b> no anúncio';
+  if (lead) html += `, <b>${per100(lead.val)}</b> viram ${inbResName() === 'Conversas' ? 'conversa' : 'lead'}`;
+  if (mql) html += ` e <b>${per100(mql.val)}</b> viram MQL`;
+  html += '. ';
+  if (worst) {
+    const prev = steps[steps.indexOf(worst) - 1];
+    html += `A maior perda está entre <b>“${escapeHTML(prev.short)}”</b> e <b>“${escapeHTML(worst.short)}”</b>: só ${fmtPct1(worst.rate)} seguem.`;
+  }
+  el.innerHTML = html;
+}
+
+// ── Diagnóstico: mesmo card do Outbound ─────────────────────────────────────
+// Vermelho = maior perda do funil; amarelo = passagem caiu 10% ou mais vs período anterior; verde = estável ou melhor.
+const INB_TIPS = {
+  lpv:   'Muita gente clica e não chega a carregar a página. Confira a velocidade da página no celular e se o link do anúncio está certo.',
+  vsl:   'Muita gente chega na página e não dá play. Teste a headline e a chamada que ficam acima do vídeo.',
+  vsl50: 'A VSL perde a audiência antes da metade. Revise o gancho dos primeiros segundos e o ritmo do vídeo.',
+  quiz:  'Quem assiste não começa o quiz. Deixe o botão mais visível e o convite para o diagnóstico mais direto.',
+  res:   'Muita gente começa e não termina. Veja se dá para reduzir ou simplificar as perguntas do quiz.'
+};
+function renderInbDiag(steps, prevSteps){
+  const el = document.getElementById('inb-diag');
+  const items = steps.filter((s, i) => i >= 2 && s.rate !== null);
+  if (!items.length) { el.innerHTML = '<div class="log-empty">Sem dados suficientes no período.</div>'; return; }
+  el.innerHTML = items.map(s => {
+    const prevStep = steps[steps.indexOf(s) - 1];
+    const ps = prevSteps.find(x => x.key === s.key);
+    const before = ps && ps.rate !== null ? ps.rate : null;
+    const delta = before ? (s.rate - before) / before : null;
+    const cmp = before === null ? 'Sem período anterior para comparar.'
+      : delta <= -0.10 ? `Caiu: era ${fmtPct1(before)} no período anterior.`
+      : delta >= 0.10 ? `Melhorou: era ${fmtPct1(before)} no período anterior.`
+      : `Parecido com o período anterior (${fmtPct1(before)}).`;
+    let level, msg;
+    if (s.worst) { level = 'bad'; msg = `${INB_TIPS[s.key] || 'É a etapa que mais perde gente no funil.'} ${cmp}`; }
+    else if (delta !== null && delta <= -0.10) { level = 'warn'; msg = cmp; }
+    else { level = 'ok'; msg = cmp; }
+    const cls = level === 'bad' ? 'dc' : level === 'warn' ? 'dw' : 'dok';
+    return `<div class="diag-item ${cls}">
+      <div class="dt">${levelIcon(level)} ${escapeHTML(prevStep.short)} → ${escapeHTML(s.short)} — ${fmtPct1(s.rate)}</div>
+      <div class="dd">${msg}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderInbDaily(hasMql){
+  const canvas = document.getElementById('inbDailyC');
+  if (!canvas || typeof Chart === 'undefined') return;
+  const rows = metaByDay(selStart, selEnd);
+  const resName = inbResName();
+  document.getElementById('inb-daily-sub').textContent = `Barras: investimento • Linhas: ${resName.toLowerCase()}${hasMql ? ' e MQL' : ''}`;
+  if (inbChart) inbChart.destroy();
+  const pointR = rows.length > 45 ? 0 : 3;
+  const datasets = [
+    { type:'bar', label:'Investimento', data:rows.map(r => +r.spend.toFixed(2)), yAxisID:'y',
+      backgroundColor:'rgba(78,148,214,0.32)', hoverBackgroundColor:'rgba(78,148,214,0.55)', borderRadius:6, maxBarThickness:28, order:3 },
+    { type:'line', label:resName, data:rows.map(r => r.res), yAxisID:'y1',
+      borderColor:'#1B5C9B', backgroundColor:'#1B5C9B', borderWidth:2.5, pointRadius:pointR, tension:0.3, order:2 }
+  ];
+  if (hasMql) datasets.push({ type:'line', label:'MQL', data:rows.map(r => r.mql), yAxisID:'y1',
+    borderColor:'#1D9E75', backgroundColor:'#1D9E75', borderWidth:2.5, pointRadius:pointR, tension:0.3, order:1 });
+  inbChart = new Chart(canvas, {
+    data:{ labels: rows.map(r => fmtShort(r.date)), datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:{ duration:700, easing:'easeOutQuart' },
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{ display:true, position:'bottom', labels:{ boxWidth:10, boxHeight:10, color:'#5B7185', font:{ size:11, family:"'Plus Jakarta Sans',sans-serif", weight:'600' } } },
+        tooltip:{ callbacks:{ label: ctx => ctx.dataset.yAxisID === 'y' ? ` Investimento: ${fmtMoney(ctx.parsed.y)}` : ` ${ctx.dataset.label}: ${fmtInt(ctx.parsed.y)}` } }
+      },
+      scales:{
+        x:{ grid:{ display:false }, ticks:{ color:'#93A7B9', font:{ size:10 }, maxRotation:0, autoSkip:true, maxTicksLimit:8 } },
+        y:{ position:'left', beginAtZero:true, grid:{ color:'#F0F5FA' }, ticks:{ color:'#93A7B9', font:{ size:10 }, callback: v => fmtMoney(v).replace(/,00$/,'') } },
+        y1:{ position:'right', beginAtZero:true, grid:{ display:false }, ticks:{ color:'#1B5C9B', font:{ size:10 }, precision:0 } }
+      }
+    }
+  });
+}
+
+// ── Qualificação: mesmo medidor circular do "Progresso" do Outbound ─────────
+function renderInbGauge(t, p, hasMql){
+  const resName = inbResName();
+  const resLow = resName === 'Conversas' ? 'conversas' : resName === 'Leads' ? 'leads' : 'resultados';
+  let rate, a, b, aLbl, bLbl, tag, sub, note;
+  if (hasMql) {
+    rate = t.res > 0 ? clamp01(t.mql / t.res) : 0;
+    a = t.mql; b = Math.max(0, t.res - t.mql);
+    aLbl = 'MQL'; bLbl = 'Não qualificados';
+    tag = `dos ${resLow} viraram MQL`; sub = `${resName} que viraram MQL`;
+    const before = p.res > 0 ? p.mql / p.res : null;
+    note = t.res <= 0 ? 'Nenhum resultado no período.'
+      : `${fmtInt(t.mql)} de ${fmtInt(t.res)} ${resLow} viraram MQL${t.mql > 0 ? `, a ${fmtMoney(t.cpmql)} cada` : ''}.`
+        + (before !== null ? ` No período anterior foram ${fmtPct1(before)}.` : '');
+  } else {
+    rate = t.link > 0 ? clamp01(t.res / t.link) : 0;
+    a = t.res; b = Math.max(0, t.link - t.res);
+    aLbl = resName; bLbl = 'Cliques sem conversão';
+    tag = `dos cliques viraram ${resLow}`; sub = `Cliques que viraram ${resLow}`;
+    note = 'Crie a conversão personalizada de MQL para acompanhar a qualificação dos leads.';
+  }
+  const circumference = 2 * Math.PI * 85;
+  const ring = document.getElementById('inb-gauge-fg');
+  ring.style.strokeDasharray = `${circumference}`;
+  ring.style.transition = 'stroke-dashoffset .9s cubic-bezier(.3,.8,.3,1)';
+  ring.style.strokeDashoffset = `${circumference * (1 - rate)}`;
+  document.getElementById('inb-gauge-pct').textContent = fmtPct1(rate).replace(',0%', '%');
+  document.getElementById('inb-gauge-tag').textContent = tag;
+  document.getElementById('inb-gauge-sub').textContent = sub;
+  document.getElementById('inb-gauge-a-lbl').textContent = aLbl;
+  document.getElementById('inb-gauge-b-lbl').textContent = bLbl;
+  document.getElementById('inb-gauge-a').textContent = fmtInt(a);
+  document.getElementById('inb-gauge-b').textContent = fmtInt(b);
+  document.getElementById('inb-gauge-note').textContent = note;
+}
+
+// ── Ranking: mesmo card escuro das objeções do Outbound ─────────────────────
+function renderInbRanking(hasMql){
+  const resName = inbResName();
+  const unit = hasMql ? 'MQL' : resName === 'Conversas' ? 'conversa' : 'lead';
+  document.getElementById('inb-rank-sub').textContent = `Menor custo por ${unit} no período`;
+  const camps = metaByCampaign(selStart, selEnd)
+    .map(c => ({ name:c.name, cost: hasMql ? c.cpmql : c.cpr, n: hasMql ? c.mql : c.res }))
+    .filter(c => c.n > 0)
+    .sort((a, b) => a.cost - b.cost)
+    .slice(0, 6);
+  const el = document.getElementById('inb-rank');
+  if (!camps.length) { el.innerHTML = `<div class="obj-empty">Nenhuma campanha gerou ${unit === 'MQL' ? 'MQL' : unit + 's'} no período.</div>`; return; }
+  const best = camps[0].cost || 1;
+  el.innerHTML = camps.map((c, i) => `
+    <div class="obj-item" title="${escapeHTML(c.name)}: ${fmtInt(c.n)} ${unit}">
+      <span class="obj-rank">#${i+1}</span>
+      <span class="obj-text">${escapeHTML(c.name)}</span>
+      <div class="obj-bar-bg"><div class="obj-bar-fill" style="width:${Math.round(best / c.cost * 100)}%"></div></div>
+      <span class="obj-n money">${fmtMoney(c.cost)}</span>
+    </div>`).join('');
+}
+
+// ── Campanhas: mesma lista dos "Últimos lançamentos" do Outbound ────────────
+function renderInbCampaigns(hasMql){
+  const camps = metaByCampaign(selStart, selEnd);
+  document.getElementById('inb-camp-badge').textContent = `${camps.length} campanha${camps.length===1?'':'s'}`;
+  const el = document.getElementById('inb-camps');
+  if (!camps.length) { el.innerHTML = '<div class="log-empty">Nenhuma campanha com veiculação no período selecionado.</div>'; return; }
+  const total = camps.reduce((s, c) => s + c.spend, 0) || 1;
+  const resLow = inbResName().toLowerCase();
+  el.innerHTML = camps.map((c, i) => {
+    const cost = hasMql ? c.cpmql : c.cpr;
+    const n = hasMql ? c.mql : c.res;
+    const tag = [`${fmtInt(c.impr)} impressões`, `${fmtInt(c.link)} cliques`, `CTR ${fmtPct2(c.ctr)}`, `CPC ${c.link > 0 ? fmtMoney(c.cpc) : '—'}`].join(' • ');
+    return `<div class="log-row inb-camp" title="${escapeHTML(c.name)}">
+      <div class="log-date"><b>#${i+1}</b><span>${Math.round(c.spend / total * 100)}%</span></div>
+      <div class="log-mid">
+        <div class="log-stats">${escapeHTML(c.name)}</div>
+        <div class="log-tag">${fmtMoney(c.spend)} investidos • ${fmtInt(c.res)} ${resLow}${hasMql ? ` • ${fmtInt(c.mql)} MQL` : ''} • ${tag}</div>
+      </div>
+      <div class="log-metric"><b>${n > 0 ? fmtMoney(cost) : '—'}</b><div>por ${hasMql ? 'MQL' : resLow.replace(/s$/, '')}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── troca de canal (Outbound / Inbound) ─────────────────────────────────────
+const CHANNEL_COPY = {
+  outbound: { title:'Dashboard', sub:'Acompanhe sua prospecção com clareza, por qualquer período que você escolher.' },
+  inbound:  { title:'Inbound', sub:'Resultados dos anúncios do Meta Ads, no mesmo período do Outbound.' }
+};
+function setChannel(ch){
+  if (!CHANNEL_COPY[ch]) ch = 'outbound';
+  CHANNEL = ch;
+  document.getElementById('view-outbound').hidden = ch !== 'outbound';
+  document.getElementById('view-inbound').hidden = ch !== 'inbound';
+  document.getElementById('side-outbound').hidden = ch !== 'outbound';
+  document.querySelectorAll('[data-channel]').forEach(b => {
+    const on = b.dataset.channel === ch;
+    b.classList.toggle('active', on);
+    if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.getElementById('page-title').textContent = CHANNEL_COPY[ch].title;
+  document.getElementById('page-sub').textContent = CHANNEL_COPY[ch].sub;
+  if (location.hash !== '#' + ch) history.replaceState(null, '', '#' + ch);
+  requestAnimationFrame(() => { if (radarChart) radarChart.resize(); if (inbChart) inbChart.resize(); });
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-channel]');
+  if (!el) return;
+  e.preventDefault();
+  setChannel(el.dataset.channel);
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+
+// ============================================================================
 // SELETOR DE PERÍODO (calendário estilo Meta Ads Manager)
 // ============================================================================
 function presetRanges(){
@@ -1641,16 +2287,20 @@ async function loadCSVAuto(){
   dot.className = 'sync-dot';
   msg.textContent = 'Sincronizando…';
   try {
-    const [diario, metricas, objecoes, parametros] = await Promise.all([
+    const [diario, metricas, objecoes, parametros, metaRows] = await Promise.all([
       fetchRows(DIARIO_CSV_URL),
       configured(METRICAS_CSV_URL) ? fetchRows(METRICAS_CSV_URL) : Promise.resolve([]),
       configured(OBJECTIONS_CSV_URL) ? fetchRows(OBJECTIONS_CSV_URL) : Promise.resolve([]),
-      configured(PARAMETROS_CSV_URL) ? fetchRows(PARAMETROS_CSV_URL) : Promise.resolve([])
+      configured(PARAMETROS_CSV_URL) ? fetchRows(PARAMETROS_CSV_URL) : Promise.resolve([]),
+      // Falha no Meta Ads não derruba o Outbound: o erro aparece só na aba Inbound.
+      configured(META_ADS_CSV_URL) ? fetchRows(META_ADS_CSV_URL).catch(err => ({ error: err.message })) : Promise.resolve([])
     ]);
     ingestDaily(diario);
     ingestGoals(metricas);
     ingestObjections(objecoes);
     ingestParams(parametros);
+    if (metaRows && metaRows.error) metaError = metaRows.error;
+    else { metaError = null; ingestMeta(metaRows); }
     dot.className = 'sync-dot ok';
     const now = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
     msg.textContent = `Sincronizado às ${now}`;
@@ -1677,7 +2327,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   const target = document.querySelector(link.getAttribute('data-target'));
   if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
-  document.querySelectorAll('.side-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('#side-nav .side-link').forEach(l => l.classList.remove('active'));
   link.classList.add('active');
 });
 
@@ -1688,6 +2338,7 @@ function closeHelp(){ document.getElementById('help-veil').classList.remove('ope
 // INIT
 // ============================================================================
 function init(){
+  setChannel(location.hash === '#inbound' ? 'inbound' : 'outbound');
   bindCalendarEvents();
   loadCSVAuto();
   refreshTimer = setInterval(loadCSVAuto, 5*60*1000);
