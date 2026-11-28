@@ -449,9 +449,10 @@
   .inb-status.err{color:var(--bad);}
   /* KPIs do Inbound: mesmos cards com anel do Outbound, só com nº de colunas variável */
   .kpi-strip.inb{grid-template-columns:repeat(var(--n,7),minmax(0,1fr));}
-  .kpi-val.sm{font-size:19px;}
-  .kpi-val.money{text-align:center;line-height:1.05;}
-  .kpi-val.money small{display:block;font-size:10px;font-weight:700;letter-spacing:0.04em;opacity:0.7;margin-bottom:1px;}
+  .kpi-val{white-space:nowrap;line-height:1.05;text-align:center;}
+  .kpi-val .dial-num{display:inline-block;}
+  /* unidades ("R$", "mil") pequenas, em cima/embaixo do número */
+  .kpi-val small{display:block;font-size:10px;font-weight:700;letter-spacing:0.04em;opacity:0.7;line-height:1.3;}
 
   .row-inb{grid-template-columns:minmax(0,1.6fr) minmax(0,.92fr);align-items:stretch;}
   .row-inb > .card,.row-bottom > .card{min-width:0;}
@@ -1210,6 +1211,46 @@ function animateCounter(el, from, to, duration=820){
   requestAnimationFrame(tick);
 }
 
+// ── NÚMERO DENTRO DO ANEL ────────────────────────────────────────────────────
+// O anel tem 106px e o espaço livre no centro (dentro dos tracinhos) tem ~63px.
+// Unidades ("R$", "mil") ficam pequenas, em cima/embaixo, para o número principal
+// ter no máximo 5 caracteres. Todos os números de uma mesma linha de cards usam
+// o MESMO tamanho: o maior que caiba em todos sem encostar nos tracinhos.
+const DIAL_TEXT_MAX = 50;                     // largura máxima do número, em px
+const DIAL_FONT_MAX = 30, DIAL_FONT_MIN = 14;
+
+// Divide o valor em número principal + unidade. Dinheiro: centavos só abaixo de R$ 100.
+function dialParts(v, money){
+  v = Number(v) || 0;
+  const one = n => n.toLocaleString('pt-BR', { maximumFractionDigits: n < 100 ? 1 : 0 });
+  if (Math.abs(v) >= 1e6)  return { main: one(v / 1e6), unit: 'mi' };
+  if (Math.abs(v) >= 1e4)  return { main: one(v / 1e3), unit: 'mil' };
+  if (money && Math.abs(v) < 100) return { main: v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) };
+  return { main: Math.round(v).toLocaleString('pt-BR') };
+}
+function dialValueHtml(v, money){
+  if (v === null || v === undefined) return '<span class="dial-num">—</span>';
+  const p = dialParts(v, money);
+  return `${money ? '<small>R$</small>' : ''}<span class="dial-num">${p.main}</span>${p.unit ? `<small>${p.unit}</small>` : ''}`;
+}
+
+// Mede na tela (com a fonte real). Linhas escondidas (aba fechada) são medidas
+// quando a aba é aberta (setChannel chama de novo).
+function fitDialValues(){
+  document.querySelectorAll('.kpi-strip').forEach(strip => {
+    if (!strip.offsetParent) return; // escondida
+    const vals = [...strip.querySelectorAll('.dial .kpi-val')];
+    if (!vals.length) return;
+    vals.forEach(el => { el.style.fontSize = DIAL_FONT_MAX + 'px'; });
+    const widest = Math.max(...vals.map(el => (el.querySelector('.dial-num') || el).getBoundingClientRect().width), 1);
+    let size = Math.min(DIAL_FONT_MAX, Math.floor(DIAL_FONT_MAX * DIAL_TEXT_MAX / widest));
+    size = Math.max(DIAL_FONT_MIN, size);
+    vals.forEach(el => { el.style.fontSize = size + 'px'; });
+  });
+}
+// A fonte do site pode terminar de carregar depois do primeiro desenho: mede de novo.
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitDialValues());
+
 // ── DIAL (anel de círculos, reaproveitado nos KPIs e nos retornos) ─────────
 function buildDial(valueHtml, progress, statusCls, extraClass=''){
   const totalTicks = 18;
@@ -1260,6 +1301,7 @@ function render(){
   renderObjections();
   renderInbound();
 
+  fitDialValues();
   document.querySelectorAll('[data-counter]').forEach(el => {
     const key = el.dataset.counter;
     animateCounter(el, Number(prevTotals[key]||0), Number(t[key]||0));
@@ -1829,14 +1871,14 @@ function renderInbKPIs(t, p, steps, hasMql){
   // Cards fixos do funil da VSL (aparecem sempre, mesmo zerados). VSL 50% fica só no funil.
   const stageKeys = ['link','lpv','vsl','quiz','res','mql'];
 
-  const cards = [{ lbl:'Investimento', hero:true, money:true, val:fmtMoneyShort(t.spend), progress:1,
+  const cards = [{ lbl:'Investimento', hero:true, money:true, raw:t.spend, progress:1,
     tr:inbTrend(t.spend, p.spend, 0), sub:`${fmtMoney(t.spend/days)} por dia` }];
   stageKeys.forEach(k => {
     const s = byKey[k];
     const rateTxt = s.rate === null ? 'sem base no período' : `${fmtPct1(s.rate)} da etapa anterior`;
     // Leads e MQL mostram também quanto custou cada um
     const costTxt = s.val > 0 ? `${fmtMoney(t.spend / s.val)} cada • ${s.rate === null ? '—' : fmtPct1(s.rate)}` : rateTxt;
-    cards.push({ lbl:s.kpi, val:fmtCompact(s.val),
+    cards.push({ lbl:s.kpi, raw:s.val,
       progress: k === 'link' ? 1 : (s.rate || 0),
       tr:inbTrend(s.val, Number(p[k])||0, 1),
       sub: k === 'link' ? `CTR ${fmtPct2(t.ctr)} • CPC ${t.link > 0 ? fmtMoney(t.cpc) : '—'}`
@@ -1845,22 +1887,18 @@ function renderInbKPIs(t, p, steps, hasMql){
   const resName = inbResName();
   const cost = hasMql ? t.cpmql : t.cpr, prevCost = hasMql ? p.cpmql : p.cpr;
   cards.push({ lbl: hasMql ? 'Custo por MQL' : `Custo por ${resName === 'Conversas' ? 'conversa' : resName === 'Leads' ? 'lead' : 'resultado'}`,
-    money: cost > 0, val: cost > 0 ? fmtMoneyShort(cost) : '—', progress:1, tr:inbTrend(cost, prevCost, -1),
+    money:true, raw: cost > 0 ? cost : null, progress:1, tr:inbTrend(cost, prevCost, -1),
     sub: cost > 0 ? (hasMql ? 'investimento ÷ MQL' : `investimento ÷ ${resName.toLowerCase()}`) : 'sem resultados no período' });
 
   const el = document.getElementById('inb-kpis');
   el.style.setProperty('--n', cards.length);
   el.innerHTML = cards.map(c => {
     const status = c.tr.cls === 'up' ? 'ok' : c.tr.cls === 'down' ? 'bad' : 'neutral';
-    // dinheiro: "R$" pequeno em cima do número, para caber dentro do anel
-    const num = c.money ? String(c.val).replace(/^R\$\s?/, '') : String(c.val);
-    const small = num.length > 4;
-    const valHtml = c.money ? `<small>R$</small>${num}` : num;
     return `
     <div class="kpi${c.hero?' hero':''}">
       <div class="kpi-label">${c.lbl}</div>
       <div class="kpi-sub">${c.sub}</div>
-      ${buildDial(`<div class="kpi-val${small?' sm':''}${c.money?' money':''}">${valHtml}</div>`, clamp01(c.progress), status)}
+      ${buildDial(`<div class="kpi-val">${dialValueHtml(c.raw, c.money)}</div>`, clamp01(c.progress), status)}
       <div class="kpi-footer"><span class="kpi-trend ${c.tr.cls}">${c.tr.arrow} ${c.tr.text}</span></div>
     </div>`;
   }).join('');
@@ -2087,7 +2125,7 @@ function setChannel(ch){
   document.getElementById('page-title').textContent = CHANNEL_COPY[ch].title;
   document.getElementById('page-sub').textContent = CHANNEL_COPY[ch].sub;
   if (location.hash !== '#' + ch) history.replaceState(null, '', '#' + ch);
-  requestAnimationFrame(() => { if (radarChart) radarChart.resize(); if (inbChart) inbChart.resize(); });
+  requestAnimationFrame(() => { if (radarChart) radarChart.resize(); if (inbChart) inbChart.resize(); fitDialValues(); });
 }
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-channel]');
