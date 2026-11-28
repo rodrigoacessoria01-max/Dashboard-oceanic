@@ -457,7 +457,10 @@
   .main{min-width:0;}
 
   /* Funil do anúncio: mesmo gráfico de cápsulas do Outbound + linha de custo */
-  .funnel-chart.inb-funnel-chart{height:256px;}
+  .funnel-chart.inb-funnel-chart{height:256px;justify-content:center;}
+  /* com poucas etapas (ex.: ainda sem leads) as colunas não esticam */
+  .inb-funnel-chart .funnel-col{max-width:130px;}
+  .inb-funnel-chart .funnel-track{max-width:64px;}
   .funnel-fill.goal{background:linear-gradient(180deg,#5CC7A2,var(--good));}
   .funnel-rate.worst{color:var(--bad);background:var(--bad-bg);padding:1px 7px;border-radius:999px;}
   .funnel-cost{font-size:9.5px;color:var(--ink-faint);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
@@ -922,7 +925,7 @@ const OBJECTIONS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxx
 // Opcional: se ficar vazio, usa DEFAULT_PARAMS abaixo.
 const PARAMETROS_CSV_URL = "";
 // Inbound: link CSV da aba META_ADS (preenchida pelo apps-script/MetaAds.gs).
-const META_ADS_CSV_URL   = "";
+const META_ADS_CSV_URL   = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxxg1UKzzo-ov1pzv8m3dxSOXF9GIqyIV2wwtCOnu8DmfhJ-KkW_yt6gYGCMfxfX26K835Otg8iIgp/pub?gid=1877702977&single=true&output=csv";
 const META_CURRENCY      = "BRL";
 
 // Faixas padrão (usadas até você configurar a aba PARAMETROS_DIAGNOSTICO)

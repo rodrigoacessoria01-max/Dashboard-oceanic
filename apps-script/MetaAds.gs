@@ -55,7 +55,7 @@
  */
 
 const CONFIG = {
-  AD_ACCOUNT_ID: 'act_000000000000000', // ← troque pelo ID da sua conta de anúncios
+  AD_ACCOUNT_ID: 'act_195019726910915', // conta "001 [JÁ AQUECIDA]" do BM 001
   API_VERSION: 'v23.0',                  // versão da Graph API (atualize se a Meta descontinuar)
   SHEET_NAME: 'META_ADS',
   START_DATE: '2026-08-01',              // a primeira carga baixa a partir desta data (aaaa-mm-dd)
@@ -78,7 +78,7 @@ const CONFIG = {
     vsl_iniciada: 'VSL Iniciada',     // evento VSL_Iniciada
     vsl_50: 'VSL 50%',                // evento VSL_50
     inicio_quiz: 'Início do Quiz',    // evento InicioQualificacao
-    mql: 'MQL',                       // evento MQL_EnergiaSolar_ICP
+    mql: 'MQL | ENERGIA SOLAR | ICP', // evento MQL_EnergiaSolar_ICP
   },
 };
 
