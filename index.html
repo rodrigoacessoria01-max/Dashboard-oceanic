@@ -1768,11 +1768,10 @@ function fmtMoneyShort(v){
   return fmtMoney(v);
 }
 
-// Etapas do funil. Uma etapa só aparece se a planilha já tem algum dado dela
-// (por exemplo, depois de você criar a conversão personalizada correspondente).
+// Etapas do funil da VSL. Aparecem sempre, mesmo zeradas (como no funil do Outbound),
+// para o funil completo ficar visível desde o primeiro dia.
 function inbFunnelSteps(t){
   const resName = inbResName();
-  const vslFunnel = metaHas('vsl') || metaHas('vsl50') || metaHas('quiz');
   const all = [
     { key:'impr',  lbl:'Impressões',         short:'Impressões',    kpi:'Impressões', always:true },
     { key:'link',  lbl:'Cliques no link',    short:'Cliques',       kpi:'Cliques no link', always:true },
@@ -1780,11 +1779,11 @@ function inbFunnelSteps(t){
     { key:'vsl',   lbl:'Começaram a VSL',    short:'VSL iniciada',  kpi:'VSL iniciada' },
     { key:'vsl50', lbl:'Viram 50% da VSL',   short:'VSL 50%',       kpi:'VSL 50%' },
     { key:'quiz',  lbl:'Começaram o quiz',   short:'Quiz iniciado', kpi:'Quiz iniciado' },
-    { key:'res',   lbl: vslFunnel && resName === 'Leads' ? 'Concluíram o quiz (lead)' : resName,
+    { key:'res',   lbl: resName === 'Leads' ? 'Concluíram o quiz (lead)' : resName,
                    short: resName === 'Leads' ? 'Leads' : resName, kpi: resName },
     { key:'mql',   lbl:'MQL', short:'MQL', kpi:'MQL', goal:true }
   ];
-  return all.filter(s => s.always || metaHas(s.key)).map(s => ({ ...s, val: Number(t[s.key]) || 0 }));
+  return all.map(s => ({ ...s, val: Number(t[s.key]) || 0 }));
 }
 
 // Etapas + passagem (quanto da etapa anterior chegou nesta) + a etapa com maior perda.
@@ -1823,7 +1822,7 @@ function renderInbound(){
   const p = metaTotals(pr.start, pr.end);
   const steps = inbStepsWithRates(t);
   const prevSteps = inbStepsWithRates(p);
-  const hasMql = metaHas('mql');
+  const hasMql = true; // o funil da VSL termina no MQL (conversão "MQL | ENERGIA SOLAR | ICP")
 
   renderInbKPIs(t, p, steps, hasMql);
   renderInbFunnel(t, steps);
@@ -1839,18 +1838,21 @@ function renderInbound(){
 function renderInbKPIs(t, p, steps, hasMql){
   const days = daysBetweenInclusive(selStart, selEnd);
   const byKey = Object.fromEntries(steps.map(s => [s.key, s]));
-  const stageKeys = ['link','lpv','vsl','res','mql'].filter(k => byKey[k]);
+  // Cards fixos do funil da VSL (aparecem sempre, mesmo zerados). VSL 50% fica só no funil.
+  const stageKeys = ['link','lpv','vsl','quiz','res','mql'];
 
   const cards = [{ lbl:'Investimento', hero:true, money:true, val:fmtMoneyShort(t.spend), progress:1,
     tr:inbTrend(t.spend, p.spend, 0), sub:`${fmtMoney(t.spend/days)} por dia` }];
-  if (stageKeys.length < 5) cards.push({ lbl:'Impressões', val:fmtCompact(t.impr), progress:1,
-    tr:inbTrend(t.impr, p.impr, 1), sub:`CPM ${fmtMoney(t.cpm)}` });
   stageKeys.forEach(k => {
     const s = byKey[k];
+    const rateTxt = s.rate === null ? 'sem base no período' : `${fmtPct1(s.rate)} da etapa anterior`;
+    // Leads e MQL mostram também quanto custou cada um
+    const costTxt = s.val > 0 ? `${fmtMoney(t.spend / s.val)} cada • ${s.rate === null ? '—' : fmtPct1(s.rate)}` : rateTxt;
     cards.push({ lbl:s.kpi, val:fmtCompact(s.val),
       progress: k === 'link' ? 1 : (s.rate || 0),
       tr:inbTrend(s.val, Number(p[k])||0, 1),
-      sub: k === 'link' ? `CTR ${fmtPct2(t.ctr)}` : s.rate === null ? 'sem base no período' : `${fmtPct1(s.rate)} da etapa anterior` });
+      sub: k === 'link' ? `CTR ${fmtPct2(t.ctr)} • CPC ${t.link > 0 ? fmtMoney(t.cpc) : '—'}`
+         : (k === 'res' || k === 'mql') ? costTxt : rateTxt });
   });
   const resName = inbResName();
   const cost = hasMql ? t.cpmql : t.cpr, prevCost = hasMql ? p.cpmql : p.cpr;
@@ -1890,7 +1892,7 @@ function renderInbFunnel(t, steps){
     const trackCls = isEmpty ? '' : (isComplete ? '' : ' partial');
     const fillCls = i === 0 ? 'top' : s.goal ? 'goal' : 'filled';
     const cost = s.val > 0 ? fmtMoney(t.spend / s.val) : '—';
-    const rate = i === 0 ? `CTR ${fmtPct1(t.ctr)}` : s.rate === null ? '—' : fmtPct1(s.rate);
+    const rate = i === 0 ? `CTR ${fmtPct1(t.ctr)}` : s.rate === null ? '0%' : fmtPct1(s.rate).replace(',0%', '%');
     const tooltip = `${s.lbl}: ${fmtInt(s.val)}${i > 0 && s.rate !== null ? ` • ${fmtPct1(s.rate)} da etapa anterior` : ''} • ${cost} cada`;
     return `
     <div class="funnel-col" title="${escapeHTML(tooltip)}">
