@@ -467,6 +467,28 @@
   .funnel-rate.worst{color:var(--bad);background:var(--bad-bg);padding:1px 7px;border-radius:999px;}
   .funnel-cost{font-size:9.5px;color:var(--ink-faint);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
   @media (max-width:520px){ .funnel-cost{display:none;} .funnel-chart.inb-funnel-chart{height:236px;} }
+
+  /* ── Métricas do site ─────────────────────────────────────────────────── */
+  .ret-chart{display:flex;align-items:flex-end;gap:10px;height:210px;padding-top:34px;}
+  .ret-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;max-width:150px;}
+  .ret-wrap{position:relative;width:100%;height:140px;display:flex;align-items:flex-end;justify-content:center;}
+  .ret-track{position:relative;width:100%;max-width:74px;height:100%;border-radius:12px;background:var(--card-soft);display:flex;align-items:flex-end;overflow:visible;}
+  .ret-fill{width:100%;border-radius:12px;background:var(--brand);position:relative;transition:height .25s ease;}
+  .ret-fill.start{background:var(--ink-soft);}
+  .ret-fill.low{background:var(--bad);}
+  .ret-badge{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .ret-label{font-size:10.5px;color:var(--ink-soft);font-weight:700;text-align:center;line-height:1.25;}
+  .ret-abs{font-size:9.5px;color:var(--ink-faint);font-weight:700;font-variant-numeric:tabular-nums;}
+  .ret-drop{font-size:9.5px;font-weight:800;color:var(--ink-faint);}
+  .ret-drop.worst{color:var(--bad);background:var(--bad-bg);padding:1px 7px;border-radius:999px;}
+  .cwv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px;}
+  .cwv-item{padding:11px 12px;border-radius:12px;background:var(--card-soft);}
+  .cwv-name{font-size:11px;font-weight:800;color:var(--ink);}
+  .cwv-desc{font-size:10.5px;color:var(--ink-soft);line-height:1.4;margin-top:2px;}
+  .cwv-th{font-size:10px;color:var(--ink-faint);font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;}
+  .site-note{font-size:11.5px;color:var(--ink-soft);line-height:1.5;}
+  .site-cta{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:9px 15px;border-radius:10px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;}
+  @media (max-width:760px){ .cwv-grid{grid-template-columns:1fr;} .ret-chart{height:195px;gap:7px;} }
   .inb-insight{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--brand-wash2);border:1px solid var(--line-soft);font-size:11.5px;color:var(--ink-soft);line-height:1.55;}
   .inb-insight b{color:var(--ink);}
 
@@ -549,6 +571,10 @@
         <a class="side-link" data-channel="inbound" href="#inbound">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
           <span>Inbound</span>
+        </a>
+        <a class="side-link" data-channel="site" href="#site">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>Métricas do site</span>
         </a>
       </nav>
     </div>
@@ -881,6 +907,88 @@
       </div>
 
     </div><!-- /view-inbound -->
+
+    <!-- ===================== MÉTRICAS DO SITE ===================== -->
+    <div class="view" id="view-site" hidden>
+
+      <div id="site-content">
+        <div class="inb-status" id="site-status"></div>
+        <div class="kpi-strip inb" id="site-kpis"></div>
+
+        <div class="row row-inb">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:var(--brand)"></span>Retenção da VSL</div>
+                <div class="card-sub">De cada 100 que deram play, quantas chegaram a cada ponto do vídeo</div>
+              </div>
+              <span class="card-badge" id="site-ret-badge">—</span>
+            </div>
+            <div class="ret-chart" id="site-retencao"></div>
+            <div class="site-note" id="site-ret-note" style="margin-top:12px"></div>
+          </div>
+
+          <div class="card diag-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:var(--warn)"></span>Onde mexer primeiro</div>
+                <div class="card-sub">Ordenado pelo que mais custa lead hoje</div>
+              </div>
+            </div>
+            <div class="diag-list" id="site-diag"></div>
+          </div>
+        </div>
+
+        <div class="row row-inb">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:var(--good)"></span>Do clique ao lead</div>
+                <div class="card-sub">Cada etapa como % da anterior: onde o site perde gente</div>
+              </div>
+              <span class="card-badge" id="site-funnel-badge">—</span>
+            </div>
+            <div class="funnel-chart inb-funnel-chart" id="site-funil"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title"><span class="dot" style="background:var(--ink-soft)"></span>Velocidade e estabilidade</div>
+                <div class="card-sub">Core Web Vitals: o que o Google mede na página</div>
+              </div>
+            </div>
+            <div class="cwv-grid">
+              <div class="cwv-item">
+                <div class="cwv-name">LCP</div>
+                <div class="cwv-desc">Quanto tempo até aparecer o maior elemento da tela — no seu caso, o vídeo.</div>
+                <div class="cwv-th">Bom ≤ 2,5s · Ruim &gt; 4s</div>
+              </div>
+              <div class="cwv-item">
+                <div class="cwv-name">INP</div>
+                <div class="cwv-desc">Quanto a página demora para responder a um toque ou clique.</div>
+                <div class="cwv-th">Bom ≤ 200ms · Ruim &gt; 500ms</div>
+              </div>
+              <div class="cwv-item">
+                <div class="cwv-name">CLS</div>
+                <div class="cwv-desc">O quanto a página "pula" enquanto carrega e faz a pessoa errar o clique.</div>
+                <div class="cwv-th">Bom ≤ 0,1 · Ruim &gt; 0,25</div>
+              </div>
+            </div>
+            <div class="site-note">
+              Esses três números não vêm do Meta Ads, então não dá para mostrá-los aqui sem outra fonte de dados.
+              Enquanto isso, o PageSpeed Insights mede os três na hora, com dados reais de visitantes do Chrome.
+              Vale olhar sempre que você mexer no vídeo, na capa ou em algum script da página.
+            </div>
+            <a class="site-cta" id="site-psi" href="#" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+              Medir a VSL agora no PageSpeed
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /view-site -->
 
   </main>
 </div>
@@ -1709,7 +1817,10 @@ function ingestMeta(rows){
       clicks: numeric(field(row,'cliques')),
       lpv: numeric(field(row,'visitas_pagina')),
       vsl: numeric(field(row,'vsl_iniciada')),
+      vsl25: numeric(field(row,'vsl_25')),
       vsl50: numeric(field(row,'vsl_50')),
+      vsl75: numeric(field(row,'vsl_75')),
+      vsl90: numeric(field(row,'vsl_90')),
       quiz: numeric(field(row,'inicio_quiz')),
       leads: numeric(field(row,'leads')),
       msgs: numeric(field(row,'conversas')),
@@ -1731,7 +1842,7 @@ function metaDerive(t){
   t.mqlRate = t.res > 0 ? t.mql/t.res : 0;
   return t;
 }
-const META_KEYS = ['spend','impr','link','clicks','lpv','vsl','vsl50','quiz','leads','msgs','mql'];
+const META_KEYS = ['spend','impr','link','clicks','lpv','vsl','vsl25','vsl50','vsl75','vsl90','quiz','leads','msgs','mql'];
 function metaZero(){ const t = {}; META_KEYS.forEach(k => t[k] = 0); return t; }
 function metaAdd(t, r){ META_KEYS.forEach(k => t[k] += r[k] || 0); return t; }
 function metaHas(key){ return META.some(r => (key === 'res' ? r.leads + r.msgs : r[key]) > 0); }
@@ -1861,6 +1972,240 @@ function renderInbound(){
   renderInbGauge(t, p, hasMql);
   renderInbRanking(hasMql);
   renderInbCampaigns(hasMql);
+  renderSite();
+}
+
+// ============================================================================
+// MÉTRICAS DO SITE
+// Mede a página e a VSL, não a campanha: em cada etapa, quantos dos que
+// chegaram seguiram adiante. Tudo sai da mesma aba META_ADS do Inbound.
+// ============================================================================
+
+/** Divisão que devolve null em vez de 0 quando não há base — 0% e "sem base" são coisas diferentes. */
+function taxa(parte, base){ return base > 0 ? parte / base : null; }
+function pctTxt(v){ return v === null ? '—' : fmtPct1(v); }
+
+/**
+ * Referência de retenção na metade do vídeo para tráfego frio: 35% a 55%.
+ * Abaixo disso o problema costuma estar no gancho e no ritmo, não na oferta.
+ */
+const RET_META_FRIO = { min: 0.35, bom: 0.55 };
+
+function siteMetrics(t){
+  const marcos = [
+    { key:'vsl',   lbl:'Deram play',  curto:'Play',  val:t.vsl },
+    { key:'vsl25', lbl:'25% do vídeo', curto:'25%',  val:t.vsl25 },
+    { key:'vsl50', lbl:'Metade',       curto:'50%',  val:t.vsl50 },
+    { key:'vsl75', lbl:'75% do vídeo', curto:'75%',  val:t.vsl75 },
+    { key:'vsl90', lbl:'Quase o fim',  curto:'90%',  val:t.vsl90 }
+  ];
+  // Retenção sempre sobre quem deu play; queda é a perda para o marco anterior.
+  marcos.forEach((m, i) => {
+    m.ret = taxa(m.val, t.vsl);
+    m.queda = i === 0 ? null : taxa(marcos[i-1].val - m.val, marcos[i-1].val);
+  });
+  const comQueda = marcos.filter(m => m.queda !== null && m.val > 0);
+  const maior = comQueda.length ? comQueda.reduce((a, b) => (b.queda > a.queda ? b : a)) : null;
+  if (maior) maior.pior = true;
+
+  return {
+    marcos,
+    temMarcos: marcos.slice(1).some(m => m.val > 0),
+    play:   taxa(t.vsl, t.lpv),
+    carga:  taxa(t.lpv, t.link),
+    meio:   taxa(t.vsl50, t.vsl),
+    fim:    taxa(t.vsl90, t.vsl),
+    cta:    taxa(t.quiz, t.vsl50),
+    form:   taxa(t.leads, t.quiz),
+    quali:  taxa(t.mql, t.leads),
+    maiorQueda: maior
+  };
+}
+
+function renderSite(){
+  const content = document.getElementById('site-content');
+  if (!content || !selStart || !selEnd) return;
+
+  const psi = document.getElementById('site-psi');
+  if (psi) psi.href = 'https://pagespeed.web.dev/analysis?url=' + encodeURIComponent('https://agenciaoceanic.com.br/');
+
+  const t = metaTotals(selStart, selEnd);
+  const m = siteMetrics(t);
+
+  const status = document.getElementById('site-status');
+  if (!configured(META_ADS_CSV_URL) || metaError) {
+    status.className = 'inb-status err';
+    status.textContent = 'Sem leitura da aba META_ADS. Esta aba usa os mesmos dados do Inbound.';
+  } else if (!m.temMarcos && t.vsl > 0) {
+    status.className = 'inb-status err';
+    status.textContent = 'O site já dispara os marcos de 25%, 75% e 90%, mas eles ainda não têm conversão personalizada na Meta — por isso a curva aparece só com o play e a metade. Crie VSL 25%, VSL 75% e VSL 90% no Gerenciador de Eventos.';
+  } else {
+    status.className = 'inb-status';
+    status.textContent = META.length
+      ? `Dados do Meta Ads até ${fmtDayMonth(META[META.length-1].date)}.`
+      : 'A aba META_ADS ainda está vazia.';
+  }
+
+  renderSiteKPIs(t, m);
+  renderSiteRetencao(t, m);
+  renderSiteDiag(t, m);
+  renderSiteFunil(t, m);
+}
+
+function renderSiteKPIs(t, m){
+  const cards = [
+    { lbl:'Deram play',       v:m.play,  sub:'de quem abriu a página', hero:true },
+    { lbl:'Chegam à metade',  v:m.meio,  sub:'referência: 35% a 55% no tráfego frio' },
+    { lbl:'Chegam a 90%',     v:m.fim,   sub:'quem assistiu quase tudo' },
+    { lbl:'Metade → formulário', v:m.cta, sub:'clicaram no botão depois do CTA' },
+    { lbl:'Formulário concluído', v:m.form, sub:'começaram e terminaram' },
+    { lbl:'Lead qualificado', v:m.quali, sub:'viraram MQL' }
+  ];
+  const el = document.getElementById('site-kpis');
+  el.style.setProperty('--n', cards.length);
+  el.innerHTML = cards.map(c => `
+    <div class="kpi${c.hero ? ' hero' : ''}">
+      <div class="kpi-label">${escapeHTML(c.lbl)}</div>
+      <div class="kpi-sub">${escapeHTML(c.sub)}</div>
+      <div class="kpi-value">${pctTxt(c.v)}</div>
+    </div>`).join('');
+}
+
+function renderSiteRetencao(t, m){
+  const badge = document.getElementById('site-ret-badge');
+  badge.textContent = t.vsl > 0 ? `${fmtInt(t.vsl)} deram play` : 'sem plays no período';
+
+  document.getElementById('site-retencao').innerHTML = m.marcos.map((mk, i) => {
+    const ret = mk.ret === null ? 0 : mk.ret;
+    const alturaMin = mk.val > 0 ? 8 : 0;
+    const altura = Math.max(alturaMin, Math.round(Math.min(1, ret) * 140));
+    const baixo = i > 0 && mk.key === 'vsl50' && mk.ret !== null && mk.ret < RET_META_FRIO.min;
+    const cls = i === 0 ? 'start' : baixo ? 'low' : '';
+    const queda = mk.queda === null ? '' : `−${fmtPct1(mk.queda)}`;
+    return `
+      <div class="ret-col" title="${escapeHTML(mk.lbl + ': ' + fmtInt(mk.val))}">
+        <div class="ret-wrap"><div class="ret-track">
+          <div class="ret-fill ${cls}" style="height:${altura}px">
+            <div class="ret-badge">${pctTxt(mk.ret)}</div>
+          </div>
+        </div></div>
+        <div class="ret-label">${escapeHTML(mk.lbl)}</div>
+        <div class="ret-abs">${fmtInt(mk.val)}</div>
+        <div class="ret-drop${mk.pior ? ' worst' : ''}">${queda}</div>
+      </div>`;
+  }).join('');
+
+  const nota = document.getElementById('site-ret-note');
+  if (!m.temMarcos) {
+    nota.textContent = 'A curva completa aparece quando as conversões VSL 25%, VSL 75% e VSL 90% existirem na Meta. O site já manda os quatro marcos.';
+  } else if (m.maiorQueda) {
+    nota.innerHTML = `Maior perda em <b>${escapeHTML(m.maiorQueda.lbl)}</b>: ${fmtPct1(m.maiorQueda.queda)} de quem chegou ali desistiu. É o trecho do roteiro para reescrever primeiro.`;
+  } else {
+    nota.textContent = 'Sem plays suficientes no período para apontar a maior queda.';
+  }
+}
+
+function renderSiteDiag(t, m){
+  const itens = [];
+  const add = (nivel, titulo, texto) => itens.push({ nivel, titulo, texto });
+
+  if (m.carga !== null && m.carga < 0.80) {
+    add('bad', `Perda no carregamento — ${fmtPct1(1 - m.carga)}`,
+      'Essa fatia clicou no anúncio e nunca chegou a ver a página. Quase sempre é demora para carregar. Meça no PageSpeed e olhe o peso do vídeo e da capa.');
+  }
+  if (m.play !== null) {
+    if (m.play < 0.50) {
+      add('bad', `Poucos dão play — ${fmtPct1(m.play)}`,
+        'A pessoa chega e não começa o vídeo. O problema está acima dele: headline, capa e promessa. Também vale testar o play automático sem som.');
+    } else if (m.play > 0.80) {
+      add('ok', `Play alto — ${fmtPct1(m.play)}`,
+        'A página convence a dar play. Se a conversão ainda for baixa, o gargalo é o vídeo, não a página.');
+    }
+  }
+  if (m.meio !== null) {
+    if (m.meio < RET_META_FRIO.min) {
+      add('bad', `Retenção na metade — ${fmtPct1(m.meio)}`,
+        `Abaixo da referência de ${fmtPct1(RET_META_FRIO.min)} a ${fmtPct1(RET_META_FRIO.bom)} para tráfego frio. O gancho dos primeiros segundos e o ritmo são o que mais mexem nesse número.`);
+    } else if (m.meio >= RET_META_FRIO.bom) {
+      add('ok', `Retenção na metade — ${fmtPct1(m.meio)}`,
+        'Acima da referência de tráfego frio. O vídeo está segurando bem; foque no CTA e no formulário.');
+    } else {
+      add('warn', `Retenção na metade — ${fmtPct1(m.meio)}`,
+        `Dentro da faixa esperada para tráfego frio (${fmtPct1(RET_META_FRIO.min)} a ${fmtPct1(RET_META_FRIO.bom)}), com espaço para melhorar.`);
+    }
+  }
+  if (m.maiorQueda && m.maiorQueda.queda >= 0.35) {
+    add('warn', `Queda forte em ${m.maiorQueda.lbl} — ${fmtPct1(m.maiorQueda.queda)}`,
+      'Uma queda concentrada num trecho costuma ser uma promessa que não se cumpre, uma parte lenta ou o momento em que o preço aparece.');
+  }
+  if (m.cta !== null && m.cta < 0.15) {
+    add('warn', `Poucos clicam no CTA — ${fmtPct1(m.cta)}`,
+      'De quem chegou à metade e viu o botão aparecer, poucos clicaram. Teste o texto do botão e deixe claro o que acontece depois do clique.');
+  }
+  if (m.form !== null && m.form < 0.60) {
+    add('bad', `Abandono do formulário — ${fmtPct1(1 - m.form)}`,
+      'Começaram e não terminaram. São dez perguntas: olhe em qual etapa param, e confira se o WhatsApp e o faturamento não estão assustando.');
+  }
+  if (m.quali !== null && m.quali < 0.30 && t.leads >= 5) {
+    add('warn', `Poucos leads viram MQL — ${fmtPct1(m.quali)}`,
+      'O site converte, mas atrai o público errado. Isso se resolve no anúncio e na promessa, não na página.');
+  }
+
+  const el = document.getElementById('site-diag');
+  if (!itens.length) {
+    el.innerHTML = '<div class="log-empty">Sem dados suficientes no período para apontar um gargalo.</div>';
+    return;
+  }
+  const ordem = { bad:0, warn:1, ok:2 };
+  itens.sort((a, b) => ordem[a.nivel] - ordem[b.nivel]);
+  el.innerHTML = itens.map(i => {
+    const cls = i.nivel === 'bad' ? 'dc' : i.nivel === 'warn' ? 'dw' : 'dok';
+    return `<div class="diag-item ${cls}">
+      <div class="dt">${levelIcon(i.nivel)} ${escapeHTML(i.titulo)}</div>
+      <div class="dd">${escapeHTML(i.texto)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSiteFunil(t, m){
+  const etapas = [
+    { lbl:'Cliques no anúncio', curto:'Clique',     val:t.link,  taxa:null },
+    { lbl:'Página carregada',   curto:'Página',     val:t.lpv,   taxa:m.carga },
+    { lbl:'Deram play',         curto:'Play',       val:t.vsl,   taxa:m.play },
+    { lbl:'Metade da VSL',      curto:'Metade',     val:t.vsl50, taxa:m.meio },
+    { lbl:'Abriram o formulário', curto:'Formulário', val:t.quiz, taxa:m.cta },
+    { lbl:'Viraram lead',       curto:'Lead',       val:t.leads, taxa:m.form },
+    { lbl:'Lead qualificado',   curto:'MQL',        val:t.mql,   taxa:m.quali }
+  ];
+  const base = t.link || 0;
+  const comTaxa = etapas.filter(e => e.taxa !== null && e.val >= 0);
+  const pior = comTaxa.length ? comTaxa.reduce((a, b) => (b.taxa < a.taxa ? b : a)) : null;
+  if (pior) pior.pior = true;
+
+  document.getElementById('site-funnel-badge').textContent =
+    base > 0 ? `${fmtCompact(base)} cliques no período` : 'sem cliques no período';
+
+  document.getElementById('site-funil').innerHTML = etapas.map((e, i) => {
+    const vazio = e.val <= 0;
+    const ratio = base > 0 ? e.val / base : 0;
+    const altura = vazio ? 0 : Math.max(8, Math.round(Math.min(1, ratio) * 150));
+    const fillCls = i === 0 ? 'top' : 'filled';
+    const taxaTxt = i === 0 ? '100%' : pctTxt(e.taxa);
+    const tip = `${e.lbl}: ${fmtInt(e.val)}${e.taxa !== null ? ' • ' + fmtPct1(e.taxa) + ' da etapa anterior' : ''}`;
+    return `
+      <div class="funnel-col" title="${escapeHTML(tip)}">
+        <div class="funnel-capsule-wrap">
+          <div class="funnel-track${vazio ? '' : ' partial'}">
+            ${vazio
+              ? '<div class="funnel-track-empty" aria-hidden="true"></div>'
+              : `<div class="funnel-fill ${fillCls}" style="height:${altura}px"><div class="funnel-badge">${fmtCompact(e.val)}</div></div>`}
+          </div>
+        </div>
+        <div class="funnel-value">${fmtInt(e.val)}</div>
+        <div class="funnel-label">${escapeHTML(e.curto)}</div>
+        <div class="funnel-rate${e.pior ? ' worst' : ''}">${taxaTxt}</div>
+      </div>`;
+  }).join('');
 }
 
 // ── KPIs: mesmo card com anel do Outbound ───────────────────────────────────
@@ -2109,13 +2454,15 @@ function renderInbCampaigns(hasMql){
 // ── troca de canal (Outbound / Inbound) ─────────────────────────────────────
 const CHANNEL_COPY = {
   outbound: { title:'Dashboard', sub:'Acompanhe sua prospecção com clareza, por qualquer período que você escolher.' },
-  inbound:  { title:'Inbound', sub:'Resultados dos anúncios do Meta Ads, no mesmo período do Outbound.' }
+  inbound:  { title:'Inbound', sub:'Resultados dos anúncios do Meta Ads, no mesmo período do Outbound.' },
+  site:     { title:'Métricas do site', sub:'Onde a página e a VSL perdem gente, do clique do anúncio até o lead qualificado.' }
 };
 function setChannel(ch){
   if (!CHANNEL_COPY[ch]) ch = 'outbound';
   CHANNEL = ch;
   document.getElementById('view-outbound').hidden = ch !== 'outbound';
   document.getElementById('view-inbound').hidden = ch !== 'inbound';
+  document.getElementById('view-site').hidden = ch !== 'site';
   document.getElementById('side-outbound').hidden = ch !== 'outbound';
   document.querySelectorAll('[data-channel]').forEach(b => {
     const on = b.dataset.channel === ch;
@@ -2378,7 +2725,7 @@ function closeHelp(){ document.getElementById('help-veil').classList.remove('ope
 // INIT
 // ============================================================================
 function init(){
-  setChannel(location.hash === '#inbound' ? 'inbound' : 'outbound');
+  setChannel(location.hash === '#inbound' ? 'inbound' : location.hash === '#site' ? 'site' : 'outbound');
   bindCalendarEvents();
   loadCSVAuto();
   refreshTimer = setInterval(loadCSVAuto, 5*60*1000);
