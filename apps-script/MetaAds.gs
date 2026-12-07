@@ -27,9 +27,17 @@
  *
  *       evento               nome da conversão
  *       VSL_Iniciada         VSL Iniciada
+ *       VSL_25               VSL 25%
  *       VSL_50               VSL 50%
+ *       VSL_75               VSL 75%
+ *       VSL_90               VSL 90%
  *       InicioQualificacao   Início do Quiz
  *       (o MQL você já criou)
+ *
+ *   O site dispara os quatro marcos do vídeo (25, 50, 75 e 90) desde sempre.
+ *   Sem a conversão personalizada correspondente, o marco chega na Meta mas
+ *   não aparece no relatório — é o que alimenta a curva de retenção da aba
+ *   "Métricas do site" do dashboard.
  *
  *   Se usar outros nomes, ajuste CONFIG.CONVERSOES abaixo. A conversão pode
  *   começar a contar só a partir do dia em que foi criada.
@@ -76,15 +84,21 @@ const CONFIG = {
   // Deixe '' numa etapa que você não quiser acompanhar.
   CONVERSOES: {
     vsl_iniciada: 'VSL Iniciada',     // evento VSL_Iniciada
+    vsl_25: 'VSL 25%',                // evento VSL_25
     vsl_50: 'VSL 50%',                // evento VSL_50
+    vsl_75: 'VSL 75%',                // evento VSL_75
+    vsl_90: 'VSL 90%',                // evento VSL_90
     inicio_quiz: 'Início do Quiz',    // evento InicioQualificacao
+    // O nome abaixo é do tempo em que a VSL era de energia solar. Continua
+    // funcionando porque o evento no site não mudou de nome; se um dia você
+    // renomear a conversão na Meta, troque aqui também.
     mql: 'MQL | ENERGIA SOLAR | ICP', // evento MQL_EnergiaSolar_ICP
   },
 };
 
 // Ordem das colunas da aba META_ADS
 const HEADERS = ['data_iso', 'campanha_id', 'campanha', 'investimento', 'impressoes', 'cliques_link', 'cliques',
-  'visitas_pagina', 'vsl_iniciada', 'vsl_50', 'inicio_quiz', 'leads', 'conversas', 'mql'];
+  'visitas_pagina', 'vsl_iniciada', 'vsl_25', 'vsl_50', 'vsl_75', 'vsl_90', 'inicio_quiz', 'leads', 'conversas', 'mql'];
 
 /** Função principal: chamada pelo gatilho de hora em hora. */
 function atualizarMetaAds() {
