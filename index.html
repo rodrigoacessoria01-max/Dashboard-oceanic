@@ -469,6 +469,11 @@
   @media (max-width:520px){ .funnel-cost{display:none;} .funnel-chart.inb-funnel-chart{height:236px;} }
 
   /* ── Métricas do site ─────────────────────────────────────────────────── */
+  .ret-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;}
+  .ret-leg-item{display:flex;flex-direction:column;gap:1px;min-width:62px;}
+  .ret-leg-top{font-size:12.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .ret-leg-lbl{font-size:10px;color:var(--ink-faint);font-weight:700;}
+  .ret-leg-item.worst .ret-leg-top{color:var(--bad);}
   .ret-chart{display:flex;align-items:flex-end;gap:10px;height:210px;padding-top:34px;}
   .ret-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;max-width:150px;}
   .ret-wrap{position:relative;width:100%;height:140px;display:flex;align-items:flex-end;justify-content:center;}
@@ -924,7 +929,10 @@
               </div>
               <span class="card-badge" id="site-ret-badge">—</span>
             </div>
-            <div class="ret-chart" id="site-retencao"></div>
+            <div style="position:relative;height:236px">
+              <canvas id="site-retencaoC" role="img" aria-label="Curva de retenção da VSL: percentual de quem deu play que chegou a cada ponto do vídeo"></canvas>
+            </div>
+            <div class="ret-legend" id="site-ret-legend"></div>
             <div class="site-note" id="site-ret-note" style="margin-top:12px"></div>
           </div>
 
@@ -1059,6 +1067,7 @@ let refreshTimer = null;
 let META = [];          // [{date, campId, camp, spend, impr, link, clicks, leads, msgs}]
 let metaError = null;   // erro da última leitura da aba META_ADS
 let inbChart = null;
+let siteRetChart = null;
 let CHANNEL = 'outbound';
 
 // ── UTILITÁRIOS DE DATA ─────────────────────────────────────────────────────
@@ -2075,25 +2084,80 @@ function renderSiteRetencao(t, m){
   const badge = document.getElementById('site-ret-badge');
   badge.textContent = t.vsl > 0 ? `${fmtInt(t.vsl)} deram play` : 'sem plays no período';
 
-  document.getElementById('site-retencao').innerHTML = m.marcos.map((mk, i) => {
-    const ret = mk.ret === null ? 0 : mk.ret;
-    const alturaMin = mk.val > 0 ? 8 : 0;
-    const altura = Math.max(alturaMin, Math.round(Math.min(1, ret) * 140));
-    const baixo = i > 0 && mk.key === 'vsl50' && mk.ret !== null && mk.ret < RET_META_FRIO.min;
-    const cls = i === 0 ? 'start' : baixo ? 'low' : '';
-    const queda = mk.queda === null ? '' : `−${fmtPct1(mk.queda)}`;
-    return `
-      <div class="ret-col" title="${escapeHTML(mk.lbl + ': ' + fmtInt(mk.val))}">
-        <div class="ret-wrap"><div class="ret-track">
-          <div class="ret-fill ${cls}" style="height:${altura}px">
-            <div class="ret-badge">${pctTxt(mk.ret)}</div>
-          </div>
-        </div></div>
-        <div class="ret-label">${escapeHTML(mk.lbl)}</div>
-        <div class="ret-abs">${fmtInt(mk.val)}</div>
-        <div class="ret-drop${mk.pior ? ' worst' : ''}">${queda}</div>
-      </div>`;
-  }).join('');
+  // Legenda embaixo: número e queda de cada marco, que a linha sozinha não mostra.
+  document.getElementById('site-ret-legend').innerHTML = m.marcos.map(mk => `
+    <div class="ret-leg-item${mk.pior ? ' worst' : ''}">
+      <div class="ret-leg-top">${pctTxt(mk.ret)}${mk.queda === null ? '' : ` <span style="font-weight:700;font-size:10px">−${fmtPct1(mk.queda)}</span>`}</div>
+      <div class="ret-leg-lbl">${escapeHTML(mk.lbl)} • ${fmtInt(mk.val)}</div>
+    </div>`).join('');
+
+  // O gráfico é ilustração: se o canvas falhar, a legenda acima e o resto do
+  // painel continuam de pé. Por isso o try/catch e o return no fim da função.
+  const canvas = document.getElementById('site-retencaoC');
+  if (!canvas || typeof Chart === 'undefined') return;
+  const ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) return;
+  try {
+  if (siteRetChart) siteRetChart.destroy();
+
+  const temDados = t.vsl > 0;
+  const valores = m.marcos.map(mk => temDados ? Math.round((mk.ret || 0) * 1000) / 10 : null);
+  const piorIdx = m.marcos.findIndex(mk => mk.pior);
+
+  // Gradiente da área, do azul da marca até transparente.
+  const grad = ctx.createLinearGradient(0, 0, 0, 230);
+  grad.addColorStop(0, 'rgba(27,92,155,.26)');
+  grad.addColorStop(1, 'rgba(27,92,155,0)');
+
+  siteRetChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: m.marcos.map(mk => mk.lbl),
+      datasets: [{
+        label: 'Retenção',
+        data: valores,
+        borderColor: '#1B5C9B',
+        borderWidth: 2.5,
+        backgroundColor: grad,
+        fill: true,
+        tension: 0.35,
+        pointRadius: m.marcos.map((mk, i) => i === piorIdx ? 6 : 4),
+        pointHoverRadius: 7,
+        pointBackgroundColor: m.marcos.map((mk, i) => i === piorIdx ? '#C6433F' : '#1B5C9B'),
+        pointBorderColor: '#FFFFFF',
+        pointBorderWidth: 2,
+        spanGaps: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 700, easing: 'easeOutQuart' },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (c) => {
+              const mk = m.marcos[c.dataIndex];
+              const base = ` ${fmtPct1(mk.ret)} • ${fmtInt(mk.val)} pessoas`;
+              return mk.queda === null ? base : base + ` • caíram ${fmtPct1(mk.queda)} desde o marco anterior`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#93A7B9', font: { size: 10.5 }, maxRotation: 0 } },
+        y: {
+          beginAtZero: true, max: 100,
+          grid: { color: '#F0F5FA' },
+          ticks: { color: '#93A7B9', font: { size: 10 }, stepSize: 25, callback: v => v + '%' }
+        }
+      }
+    }
+  });
+  } catch (err) {
+    console.warn('Não consegui desenhar a curva de retenção:', err);
+  }
 
   const nota = document.getElementById('site-ret-note');
   if (!m.temMarcos) {
@@ -2472,7 +2536,7 @@ function setChannel(ch){
   document.getElementById('page-title').textContent = CHANNEL_COPY[ch].title;
   document.getElementById('page-sub').textContent = CHANNEL_COPY[ch].sub;
   if (location.hash !== '#' + ch) history.replaceState(null, '', '#' + ch);
-  requestAnimationFrame(() => { if (radarChart) radarChart.resize(); if (inbChart) inbChart.resize(); fitDialValues(); });
+  requestAnimationFrame(() => { if (radarChart) radarChart.resize(); if (inbChart) inbChart.resize(); if (siteRetChart) siteRetChart.resize(); fitDialValues(); });
 }
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-channel]');
